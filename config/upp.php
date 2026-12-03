@@ -24,6 +24,11 @@ return [
     'logo_url' => env('UPP_LOGO_URL'),
 
     /*
+    | Email kontak pengelola di halaman Kebijakan Privasi. Kosong = baris email disembunyikan.
+    */
+    'kontak_email' => env('UPP_KONTAK_EMAIL'),
+
+    /*
     | Persyaratan berkas: kolom tbupp => [label, subfolder].
     | Urutan sama dengan halaman lama.
     */

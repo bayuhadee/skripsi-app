@@ -5,6 +5,9 @@ use App\Http\Controllers\CetakFormulirController;
 use App\Http\Controllers\GoogleAuthController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/kebijakan-privasi', 'kebijakan-privasi')->name('kebijakan-privasi');
+Route::view('/ketentuan-layanan', 'ketentuan-layanan')->name('ketentuan-layanan');
+
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');

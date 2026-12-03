@@ -331,6 +331,28 @@ class AlurUppTest extends TestCase
         $this->actingAs($lain)->get('/berkas/filekrs')->assertNotFound();
     }
 
+    public function test_kebijakan_privasi_publik_dan_tertaut_di_login(): void
+    {
+        config(['upp.kontak_email' => null]);
+        $this->get('/kebijakan-privasi')->assertOk()
+            ->assertSee('Kebijakan Privasi (Privacy Policy)')
+            ->assertDontSee('mailto:', false);
+
+        config(['upp.kontak_email' => 'upp@contoh.ac.id']);
+        $this->get('/kebijakan-privasi')->assertSee('mailto:upp@contoh.ac.id', false);
+
+        $this->get('/login')->assertOk()->assertSee(route('kebijakan-privasi'), false);
+    }
+
+    public function test_ketentuan_layanan_publik_dan_tertaut_di_login(): void
+    {
+        $this->get('/ketentuan-layanan')->assertOk()
+            ->assertSee('Ketentuan Layanan (Terms of Service)')
+            ->assertSee(route('kebijakan-privasi'), false);
+
+        $this->get('/login')->assertOk()->assertSee(route('ketentuan-layanan'), false);
+    }
+
     public function test_tampil_file_untuk_link_yang_baru_dipilih(): void
     {
         $this->actingAs($this->user());
