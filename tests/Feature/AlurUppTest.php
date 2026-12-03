@@ -331,6 +331,21 @@ class AlurUppTest extends TestCase
         $this->actingAs($lain)->get('/berkas/filekrs')->assertNotFound();
     }
 
+    public function test_tampil_file_untuk_link_yang_baru_dipilih(): void
+    {
+        $this->actingAs($this->user());
+        $this->upp();
+
+        $baru = 'https://drive.google.com/file/d/FileBaruDipilih0123456789/view';
+
+        // Belum ada file: tombol tidak tampil. Setelah link dipilih (belum disimpan): tombol membuka link itu.
+        Livewire::test(Berkas::class)
+            ->assertDontSee($baru, false)
+            ->set('data.filetranskrip', $baru)
+            ->assertSee('Tampil file')
+            ->assertSee($baru, false);
+    }
+
     public function test_tanpa_kredensial_picker_kolom_diisi_manual(): void
     {
         config(['services.google.client_id' => 'cid', 'services.google.picker_api_key' => null]);

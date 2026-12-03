@@ -79,12 +79,15 @@ class Berkas extends Page
                 ->rule(new LinkGoogleDrive)
                 ->helperText($lama ? 'File lama sudah ada. Isi link untuk menggantinya.' : null)
                 ->disabled(! $bolehUbah)
+                ->live(onBlur: true)
                 ->hintAction(
+                    // Pakai isi kolom saat ini (termasuk file yang baru dipilih dari
+                    // Google Drive dan belum disimpan); jika kosong, pakai file tersimpan.
                     Action::make('lihat_'.$kolom)
                         ->label('Tampil file')
                         ->icon(Heroicon::OutlinedEye)
-                        ->url($url, shouldOpenInNewTab: true)
-                        ->visible(filled($url))
+                        ->url(fn (?string $state): ?string => self::urlTampil($state, $url), shouldOpenInNewTab: true)
+                        ->visible(fn (?string $state): bool => filled(self::urlTampil($state, $url)))
                 );
 
             $fields[] = GooglePicker::pasang($input, 'data.'.$kolom, $bolehUbah);
@@ -97,6 +100,12 @@ class Berkas extends Page
                     ->schema($fields),
             ])
             ->statePath('data');
+    }
+
+    /** URL untuk tombol "Tampil file": link di kolom jika valid, selain itu file tersimpan. */
+    private static function urlTampil(?string $state, ?string $tersimpan): ?string
+    {
+        return DriveLink::isLink($state) ? $state : $tersimpan;
     }
 
     public function content(Schema $schema): Schema
