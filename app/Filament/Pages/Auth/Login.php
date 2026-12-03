@@ -17,12 +17,12 @@ class Login extends BaseLogin
 {
     public function getHeading(): string|Htmlable|null
     {
-        return 'Pendaftaran UPP';
+        return 'Aplikasi Pendaftaran UPP & Skripsi';
     }
 
     public function getSubheading(): string|Htmlable|null
     {
-        return 'Usulan Proposal Penelitian - Fakultas Ekonomi dan Bisnis Universitas Warmadewa';
+        return 'Fakultas Ekonomi dan Bisnis Universitas Warmadewa';
     }
 
     public function content(Schema $schema): Schema

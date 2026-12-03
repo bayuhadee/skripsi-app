@@ -14,6 +14,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Enums\ThemeMode;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,8 +34,10 @@ class MahasiswaPanelProvider extends PanelProvider
             ->login(Login::class)
             ->brandName('UPP FEB Warmadewa')
             ->brandLogo(fn () => Logo::url())
-            ->brandLogoHeight('2.75rem')
+            // Logo lebih besar di halaman login.
+            ->brandLogoHeight(fn () => request()->routeIs('filament.mahasiswa.auth.login') ? '7rem' : '2.75rem')
             ->favicon(Logo::url())
+            ->defaultThemeMode(ThemeMode::Light)
             ->colors([
                 'primary' => Color::Blue,
             ])
