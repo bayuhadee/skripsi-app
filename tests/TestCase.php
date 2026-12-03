@@ -70,6 +70,45 @@ abstract class TestCase extends BaseTestCase
             $t->string('tgl_kartu_bimbingan', 10)->nullable();
         });
 
+        Schema::create('tbproposal', function (Blueprint $t) {
+            $t->increments('id');
+            $t->string('idMhs', 10)->nullable();
+            $t->string('NPM', 50)->nullable();
+            $t->string('namaMhs', 100)->nullable();
+            $t->text('judul')->nullable();
+            foreach ([1, 2, 3] as $i) {
+                $t->string('idPendamping'.$i, 10)->nullable();
+                $t->string('namaPendamping'.$i, 100)->nullable();
+                $t->string('nipPendamping'.$i, 100)->nullable();
+            }
+        });
+
+        Schema::create('tbskripsi', function (Blueprint $t) {
+            $t->increments('id');
+            $t->string('idMhs', 10);
+            $t->string('NPM', 50)->nullable();
+            $t->string('namaMhs', 100)->nullable();
+            $t->text('judul')->nullable();
+            foreach ([1, 2, 3, 4, 5] as $i) {
+                $t->string('idPendamping'.$i, 10)->nullable();
+                $t->string('namaPendamping'.$i, 100)->nullable();
+            }
+            $t->date('tanggalProposal')->nullable();
+            $t->string('waktu', 50)->nullable();
+            $t->char('isAktif', 1)->nullable();
+            $t->string('tempat', 100)->nullable();
+            $t->string('nipPendamping1', 100)->nullable();
+            $t->string('nipPendamping2', 100)->nullable();
+            foreach (['fileSpp', 'fileKrs', 'fileTranskrip', 'fileKartuBimbingan', 'fileSkk', 'fileBebasPerpus', 'fileSkripsi'] as $c) {
+                $t->string($c, 100)->nullable();
+            }
+            $t->text('fileTurnitin');
+            $t->string('dosenPA', 100)->nullable();
+            $t->string('telp', 100)->nullable();
+            $t->dateTime('tgldaftar')->useCurrent();
+            $t->integer('ismhs')->default(0);
+        });
+
         DB::table('tbmahasiswa')->insert([
             ['NPM' => '2232121016', 'Nama' => 'I Made A*gus', 'Jurusan' => 'Manajemen'],
             ['NPM' => '2233121099', 'Nama' => 'Ni Luh Sari', 'Jurusan' => 'Akuntansi'],

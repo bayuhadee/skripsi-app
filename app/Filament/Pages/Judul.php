@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\InteractsWithUpp;
+use App\Support\Alur;
 use App\Models\Upp;
 use App\Rules\LinkGoogleDrive;
 use App\Support\DriveLink;
@@ -33,6 +34,12 @@ class Judul extends Page
     protected static ?int $navigationSort = 4;
 
     public ?array $data = [];
+
+    /** Mahasiswa yang sudah ada di tbproposal masuk alur Skripsi. */
+    public static function canAccess(): bool
+    {
+        return Alur::upp();
+    }
 
     public static function shouldRegisterNavigation(): bool
     {

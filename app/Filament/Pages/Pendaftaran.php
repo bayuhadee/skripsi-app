@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\InteractsWithUpp;
+use App\Support\Alur;
 use App\Models\Dosen;
 use App\Models\Upp;
 use Filament\Actions\Action;
@@ -30,6 +31,12 @@ class Pendaftaran extends Page
     protected static ?int $navigationSort = 2;
 
     public ?array $data = [];
+
+    /** Mahasiswa yang sudah ada di tbproposal masuk alur Skripsi. */
+    public static function canAccess(): bool
+    {
+        return Alur::upp();
+    }
 
     public bool $baru = true;
 

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\InteractsWithUpp;
 use App\Models\Upp;
+use App\Support\Alur;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -22,8 +23,21 @@ class Dashboard extends BaseDashboard
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
+    /** Dashboard UPP; mahasiswa alur Skripsi memakai menu Skripsi. */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ! Alur::skripsi();
+    }
+
     public function mount(): void
     {
+        // NPM sudah ada di tbproposal -> pendaftaran Skripsi.
+        if (Alur::skripsi()) {
+            $this->redirect(UjianSkripsi::getUrl());
+
+            return;
+        }
+
         if ($this->upp() === null) {
             $this->redirect(Pendaftaran::getUrl());
         }

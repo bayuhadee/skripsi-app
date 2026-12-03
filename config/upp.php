@@ -44,6 +44,27 @@ return [
     'proposal' => ['label' => 'File Proposal Penelitian', 'folder' => 'file_proposal'],
 
     /*
+    | Persyaratan pendaftaran ujian skripsi: kolom tbskripsi => [label, wajib].
+    | Urutan sama dengan aplikasi lama (tampil.php).
+    */
+    'skripsi_berkas' => [
+        'fileSkripsi' => ['label' => 'File Skripsi', 'wajib' => true],
+        'fileSpp' => ['label' => 'File SPP Terakhir', 'wajib' => true],
+        'fileKrs' => ['label' => 'File KRS Terakhir', 'wajib' => true],
+        'fileTranskrip' => ['label' => 'File Transkrip Akademik', 'wajib' => true],
+        'fileKartuBimbingan' => ['label' => 'File Kartu Bimbingan Skripsi', 'wajib' => true],
+        'fileSkk' => ['label' => 'File SKK (tidak wajib untuk Non Reguler)', 'wajib' => false],
+        'fileBebasPerpus' => ['label' => 'File Bukti Pembayaran BNI', 'wajib' => true],
+        'fileTurnitin' => ['label' => 'File Turnitin', 'wajib' => true],
+    ],
+
+    /*
+    | URL folder file lama aplikasi skripsi (berisi nama file, bukan link Drive),
+    | mis. https://skripsi.fewarmadewa.ac.id/fileupload. Kosong = file lama tidak ditautkan.
+    */
+    'skripsi_file_url' => env('UPP_SKRIPSI_FILE_URL'),
+
+    /*
     | Kode jurusan = NPM karakter ke-3 dan ke-4 (substr(npm, 2, 2)).
     | pejabat = tbpejabat.id Ka. Prodi untuk tanda tangan formulir.
     */
