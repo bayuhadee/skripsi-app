@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\PastikanNpmTerdaftar;
+use App\Support\Browser;
 use App\Support\GooglePicker;
 use App\Support\Logo;
 use Filament\Http\Middleware\Authenticate;
@@ -66,6 +67,12 @@ class MahasiswaPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn () => Browser::chrome(request()->userAgent())
+                    ? ''
+                    : view('filament.peringatan-browser'),
+            )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => auth()->check() && GooglePicker::aktif()
