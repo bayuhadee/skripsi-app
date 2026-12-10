@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Auth;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
@@ -35,6 +36,9 @@ class Login extends BaseLogin
             Text::make($error ?? '')
                 ->color('danger')
                 ->visible(filled($error)),
+            Callout::make('Perhatian')
+                ->description('Pastikan Anda masuk dengan akun Google milik Anda sendiri. Email ini akan terikat dengan NPM Anda dan digunakan untuk seluruh aplikasi FEB Universitas Warmadewa.')
+                ->warning(),
             Actions::make([
                 Action::make('google')
                     ->label('Login dengan Google')

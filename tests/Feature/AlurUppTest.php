@@ -66,7 +66,8 @@ class AlurUppTest extends TestCase
     public function test_tamu_diarahkan_ke_login_dan_login_tampil(): void
     {
         $this->get('/')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('Login dengan Google');
+        $this->get('/login')->assertOk()->assertSee('Login dengan Google')
+            ->assertSee('Pastikan Anda masuk dengan akun Google milik Anda sendiri.');
     }
 
     public function test_callback_google_membuat_user_baru(): void
