@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\DriveLink;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Tabel `tbskripsi` (pendaftaran ujian skripsi). Struktur tidak boleh diubah oleh aplikasi ini.
@@ -39,6 +40,11 @@ class Skripsi extends Model
     {
         static::saving(function (Skripsi $skripsi): void {
             $skripsi->is_newapp = 1;
+        });
+
+        // Tandai akun mahasiswa sedang mengikuti kegiatan Skripsi.
+        static::saved(function (Skripsi $skripsi): void {
+            DB::table('users')->where('NPM', $skripsi->NPM)->update(['kegiatan' => 'Skripsi']);
         });
     }
 

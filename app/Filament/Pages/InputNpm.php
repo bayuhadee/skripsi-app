@@ -83,8 +83,12 @@ class InputNpm extends Page
 
         $user = auth()->user();
 
-        if (User::where('NPM', $npm)->whereKeyNot($user->getKey())->exists()) {
-            throw ValidationException::withMessages(['data.npm' => 'NPM sudah digunakan oleh akun Google lain. Silakan hubungi TU.']);
+        $pemilik = User::where('NPM', $npm)->whereKeyNot($user->getKey())->first();
+
+        if ($pemilik) {
+            throw ValidationException::withMessages(['data.npm' => "NPM sudah digunakan oleh akun Google lain ({$pemilik->email}). "
+                .'Silahkan login dengan email tersebut. '
+                .'Apabila itu bukan email Anda, silahkan hubungi TU untuk mereset data.']);
         }
 
         $user->forceFill(['NPM' => $npm])->save();

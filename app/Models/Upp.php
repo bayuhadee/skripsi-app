@@ -7,6 +7,7 @@ use App\Support\DriveLink;
 use App\Support\Jurusan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Tabel `tbupp`. Struktur tidak boleh diubah oleh aplikasi ini.
@@ -49,6 +50,11 @@ class Upp extends Model
     {
         static::saving(function (Upp $upp): void {
             $upp->is_newapp = 1;
+        });
+
+        // Tandai akun mahasiswa sedang mengikuti kegiatan UPP.
+        static::saved(function (Upp $upp): void {
+            DB::table('users')->where('NPM', $upp->npm)->update(['kegiatan' => 'UPP']);
         });
     }
 

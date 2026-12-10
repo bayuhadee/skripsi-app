@@ -22,6 +22,7 @@ abstract class TestCase extends BaseTestCase
             $t->string('name');
             $t->string('email');
             $t->string('NPM', 12)->nullable();
+            $t->string('kegiatan', 20)->nullable();
             $t->timestamp('email_verified_at')->nullable();
             $t->string('password');
             $t->string('remember_token', 100)->nullable();

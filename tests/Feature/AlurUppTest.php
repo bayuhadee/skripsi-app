@@ -100,13 +100,16 @@ class AlurUppTest extends TestCase
 
     public function test_input_npm_milik_akun_lain_ditolak(): void
     {
-        $this->user('2232121016');
+        $pemilik = $this->user('2232121016');
         $this->actingAs($this->user(null));
 
         Livewire::test(InputNpm::class)
             ->fillForm(['npm' => '2232121016'])
             ->call('simpan')
-            ->assertHasFormErrors(['npm']);
+            ->assertHasFormErrors(['npm'])
+            ->assertSee($pemilik->email)
+            ->assertSee('Silahkan login dengan email tersebut.')
+            ->assertSee('hubungi TU untuk mereset data.');
     }
 
     public function test_input_npm_valid_tersimpan(): void
@@ -143,17 +146,22 @@ class AlurUppTest extends TestCase
         $this->assertSame(now()->toDateString(), (string) $upp->tgl_daftar);
     }
 
-    public function test_simpan_data_dan_berkas_menandai_is_newapp(): void
+    public function test_simpan_data_dan_berkas_menandai_is_newapp_dan_kegiatan_upp(): void
     {
         $this->actingAs($this->user());
         $baru = fn () => (int) DB::table('tbupp')->where('npm', '2232121016')->value('is_newapp');
-        $lama = fn (array $attr = []) => DB::table('tbupp')->where('npm', '2232121016')->update(['is_newapp' => 0] + $attr);
+        $kegiatan = fn () => DB::table('users')->where('NPM', '2232121016')->value('kegiatan');
+        $lama = function (array $attr = []) {
+            DB::table('tbupp')->where('npm', '2232121016')->update(['is_newapp' => 0] + $attr);
+            DB::table('users')->where('NPM', '2232121016')->update(['kegiatan' => null]);
+        };
 
         // Pendaftaran baru
         Livewire::test(Pendaftaran::class)
             ->fillForm(['telp' => '081234567890', 'dosenPA' => 'Dr. Dosen Dua'])
             ->call('simpan');
         $this->assertSame(1, $baru());
+        $this->assertSame('UPP', $kegiatan());
 
         // Ubah data pendaftaran (data lama dari aplikasi sebelumnya)
         $lama();
@@ -161,17 +169,20 @@ class AlurUppTest extends TestCase
             ->fillForm(['telp' => '081299998888', 'dosenPA' => 'Dr. Dosen Satu'])
             ->call('simpan');
         $this->assertSame(1, $baru());
+        $this->assertSame('UPP', $kegiatan());
 
         // Simpan berkas
         $lama();
         Livewire::test(Berkas::class)->fillForm(['filetranskrip' => $this->link()])->call('simpan');
         $this->assertSame(1, $baru());
+        $this->assertSame('UPP', $kegiatan());
 
         // Kirim permintaan validasi berkas
         $lama();
         $semua = array_fill_keys(array_keys(config('upp.berkas')), $this->link());
         Livewire::test(Berkas::class)->fillForm($semua)->call('kirim');
         $this->assertSame(1, $baru());
+        $this->assertSame('UPP', $kegiatan());
 
         // Judul dan proposal
         $lama(['status_verifikasi' => '1']);
@@ -179,6 +190,7 @@ class AlurUppTest extends TestCase
             ->fillForm(['judul' => 'Pengaruh X terhadap Y', 'fileproposal' => $this->link()])
             ->call('simpan');
         $this->assertSame(1, $baru());
+        $this->assertSame('UPP', $kegiatan());
     }
 
     public function test_link_drive_dan_kirim_validasi(): void
