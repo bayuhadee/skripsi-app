@@ -40,6 +40,18 @@ class Upp extends Model
         'judul', 'fileproposal', 'status_verifikasi',
     ];
 
+    /**
+     * Setiap data UPP yang dibuat atau diubah lewat aplikasi ini (data
+     * pendaftaran, berkas, kirim validasi, judul) ditandai is_newapp = 1,
+     * supaya verifikator dapat membedakannya dari data aplikasi lama.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Upp $upp): void {
+            $upp->is_newapp = 1;
+        });
+    }
+
     public function mahasiswa(): BelongsTo
     {
         return $this->belongsTo(Mahasiswa::class, 'npm', 'NPM');

@@ -30,6 +30,18 @@ class Skripsi extends Model
         'fileSkk', 'fileBebasPerpus', 'fileTurnitin',
     ];
 
+    /**
+     * Setiap data skripsi yang dibuat atau diubah lewat aplikasi ini
+     * (formulir pendaftaran, berkas) ditandai is_newapp = 1, supaya admin
+     * dapat membedakannya dari data aplikasi lama.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Skripsi $skripsi): void {
+            $skripsi->is_newapp = 1;
+        });
+    }
+
     public static function milik(string $npm): ?self
     {
         return static::where('NPM', $npm)->orderByDesc('id')->first();

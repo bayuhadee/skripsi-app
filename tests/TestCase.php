@@ -68,6 +68,7 @@ abstract class TestCase extends BaseTestCase
             $t->string('id_op_judul', 10)->nullable();
             $t->date('tgl_judul')->nullable();
             $t->string('tgl_kartu_bimbingan', 10)->nullable();
+            $t->tinyInteger('is_newapp')->default(0);
         });
 
         Schema::create('tbproposal', function (Blueprint $t) {
@@ -107,6 +108,7 @@ abstract class TestCase extends BaseTestCase
             $t->string('telp', 100)->nullable();
             $t->dateTime('tgldaftar')->useCurrent();
             $t->integer('ismhs')->default(0);
+            $t->tinyInteger('is_newapp')->default(0);
         });
 
         DB::table('tbmahasiswa')->insert([

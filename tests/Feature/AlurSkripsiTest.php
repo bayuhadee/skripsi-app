@@ -124,6 +124,24 @@ class AlurSkripsiTest extends TestCase
         $this->assertSame(1, Skripsi::count());
     }
 
+    public function test_simpan_pendaftaran_dan_berkas_skripsi_menandai_is_newapp(): void
+    {
+        $this->proposal();
+        $this->actingAs($this->user());
+        $baru = fn () => (int) DB::table('tbskripsi')->where('NPM', self::NPM)->value('is_newapp');
+
+        // Formulir pendaftaran ujian skripsi
+        Livewire::test(PendaftaranSkripsi::class)
+            ->fillForm(['dosenPA' => 'Dr. Dosen Dua', 'telp' => '08123456789'])
+            ->call('simpan');
+        $this->assertSame(1, $baru());
+
+        // Simpan berkas pada data lama dari aplikasi sebelumnya
+        DB::table('tbskripsi')->where('NPM', self::NPM)->update(['is_newapp' => 0]);
+        Livewire::test(UjianSkripsi::class)->fillForm(['fileSkripsi' => $this->link()])->call('simpan');
+        $this->assertSame(1, $baru());
+    }
+
     public function test_lampirkan_berkas_skripsi(): void
     {
         $this->proposal();

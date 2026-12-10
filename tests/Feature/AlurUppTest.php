@@ -11,6 +11,7 @@ use App\Models\Upp;
 use App\Models\User;
 use Filament\Facades\Filament;
 use App\Support\DriveLink;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
@@ -140,6 +141,44 @@ class AlurUppTest extends TestCase
         $this->assertSame('Dr. Dosen Dua', $upp->dosenPA);
         $this->assertNull($upp->status_verifikasi);
         $this->assertSame(now()->toDateString(), (string) $upp->tgl_daftar);
+    }
+
+    public function test_simpan_data_dan_berkas_menandai_is_newapp(): void
+    {
+        $this->actingAs($this->user());
+        $baru = fn () => (int) DB::table('tbupp')->where('npm', '2232121016')->value('is_newapp');
+        $lama = fn (array $attr = []) => DB::table('tbupp')->where('npm', '2232121016')->update(['is_newapp' => 0] + $attr);
+
+        // Pendaftaran baru
+        Livewire::test(Pendaftaran::class)
+            ->fillForm(['telp' => '081234567890', 'dosenPA' => 'Dr. Dosen Dua'])
+            ->call('simpan');
+        $this->assertSame(1, $baru());
+
+        // Ubah data pendaftaran (data lama dari aplikasi sebelumnya)
+        $lama();
+        Livewire::test(Pendaftaran::class)
+            ->fillForm(['telp' => '081299998888', 'dosenPA' => 'Dr. Dosen Satu'])
+            ->call('simpan');
+        $this->assertSame(1, $baru());
+
+        // Simpan berkas
+        $lama();
+        Livewire::test(Berkas::class)->fillForm(['filetranskrip' => $this->link()])->call('simpan');
+        $this->assertSame(1, $baru());
+
+        // Kirim permintaan validasi berkas
+        $lama();
+        $semua = array_fill_keys(array_keys(config('upp.berkas')), $this->link());
+        Livewire::test(Berkas::class)->fillForm($semua)->call('kirim');
+        $this->assertSame(1, $baru());
+
+        // Judul dan proposal
+        $lama(['status_verifikasi' => '1']);
+        Livewire::test(Judul::class)
+            ->fillForm(['judul' => 'Pengaruh X terhadap Y', 'fileproposal' => $this->link()])
+            ->call('simpan');
+        $this->assertSame(1, $baru());
     }
 
     public function test_link_drive_dan_kirim_validasi(): void
