@@ -72,6 +72,7 @@ return [
         '31' => ['nama' => 'Ekonomi Pembangunan', 'pejabat' => 5],
         '32' => ['nama' => 'Manajemen', 'pejabat' => 6],
         '33' => ['nama' => 'Akuntansi', 'pejabat' => 4],
+        '34' => ['nama' => 'Akuntansi Perpajakan', 'pejabat' => 16],
     ],
 
 ];

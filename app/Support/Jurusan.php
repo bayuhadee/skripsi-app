@@ -4,10 +4,16 @@ namespace App\Support;
 
 class Jurusan
 {
-    /** Kode jurusan = karakter ke-3 dan ke-4 NPM, contoh 2232... => 32. */
+    /**
+     * Kode jurusan = 2 digit, dihitung dari belakang NPM: karakter ke-8 dan
+     * ke-7 dari akhir. Contoh 2332121530 => 32. Dihitung dari belakang agar
+     * tetap benar walau awalan NPM lebih panjang atau lebih pendek.
+     */
     public static function kode(?string $npm): string
     {
-        return substr((string) $npm, 2, 2);
+        $npm = trim((string) $npm);
+
+        return strlen($npm) >= 8 ? substr($npm, -8, 2) : '';
     }
 
     public static function nama(?string $npm): string
