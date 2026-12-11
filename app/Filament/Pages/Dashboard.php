@@ -110,8 +110,7 @@ class Dashboard extends BaseDashboard
                         Action::make('ubah_berkas')
                             ->label('Update berkas')
                             ->link()
-                            ->url(Berkas::getUrl())
-                            ->visible($upp->bolehUbahBerkas()),
+                            ->url(Berkas::getUrl()),
                     ])
                     ->schema($berkas)
                     ->inlineLabel(),

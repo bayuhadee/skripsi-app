@@ -245,15 +245,33 @@ class AlurUppTest extends TestCase
         $this->assertNull(Upp::first()->filekrs);
     }
 
-    public function test_berkas_terkunci_saat_menunggu_verifikasi(): void
+    public function test_berkas_tetap_bisa_diubah_saat_ditinjau_dan_disetujui(): void
     {
         $this->actingAs($this->user());
         $this->upp(['status_verifikasi' => '0']);
 
-        Livewire::test(Berkas::class)->call('simpan');
+        // Sedang ditinjau: link tersimpan, status tetap.
+        Livewire::test(Berkas::class)
+            ->assertFormFieldIsEnabled('filetranskrip')
+            ->assertSee('Berkas sudah dikirim untuk verifikasi')
+            ->assertDontSee('Kirim Permintaan Validasi Berkas')
+            ->fillForm(['filetranskrip' => $this->link()])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
 
         $this->assertSame('0', Upp::first()->status_verifikasi);
-        $this->assertNull(Upp::first()->filetranskrip);
+        $this->assertSame($this->baku(), Upp::first()->filetranskrip);
+
+        // Sudah disetujui: tetap bisa diubah, dan kirim tidak mengembalikan status ke 0.
+        Upp::first()->forceFill(['status_verifikasi' => '2', 'judul' => 'Judul', 'filetranskrip' => null])->save();
+        $semua = array_fill_keys(array_keys(config('upp.berkas')), $this->link());
+
+        Livewire::test(Berkas::class)->fillForm($semua)->call('simpan')->assertHasNoFormErrors();
+        Livewire::test(Berkas::class)->call('kirim');
+
+        $this->assertSame('2', Upp::first()->status_verifikasi);
+        $this->assertSame($this->baku(), Upp::first()->filetranskrip);
+        $this->get('/')->assertSee('Update berkas');
     }
 
     public function test_data_lama_file_lokal_tetap_dan_bisa_diganti_link(): void

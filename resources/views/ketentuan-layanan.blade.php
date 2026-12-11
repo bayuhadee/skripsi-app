@@ -33,7 +33,7 @@
             <div><dt>b.</dt><dd><strong>Format Berkas:</strong> Berkas yang dipilih melalui Google Drive wajib berformat PDF.</dd></div>
             <div><dt>c.</dt><dd><strong>Penyimpanan dan Izin Berbagi:</strong> Berkas tetap tersimpan di Google Drive milik mahasiswa; aplikasi hanya menyimpan tautannya. Dengan memilih berkas melalui aplikasi, pengguna mengizinkan aplikasi mengubah akses berkas tersebut menjadi "Siapa saja yang memiliki link dapat melihat", dan mengizinkan koordinator, staf administrasi, serta dosen pembimbing/penguji yang berkepentingan untuk membuka dan memeriksa berkas tersebut.</dd></div>
             <div><dt>d.</dt><dd><strong>Menjaga Berkas Tetap Dapat Diakses:</strong> Pengguna wajib tidak menghapus, memindahkan, atau mengubah akses berbagi berkas sampai proses UPP dan Skripsi selesai. Berkas yang tidak dapat dibuka oleh petugas dapat menyebabkan pendaftaran ditolak.</dd></div>
-            <div><dt>e.</dt><dd><strong>Perubahan Berkas:</strong> Tautan berkas dapat diganti selama berkas belum dikirim untuk verifikasi. Setelah permintaan validasi dikirim, berkas tidak dapat diubah sampai selesai diverifikasi.</dd></div>
+            <div><dt>e.</dt><dd><strong>Perubahan Berkas:</strong> Tautan berkas UPP dapat diperbarui kapan saja, termasuk saat berkas sedang diverifikasi atau sudah disetujui. Memperbarui tautan tidak mengubah status verifikasi.</dd></div>
             <div><dt>f.</dt><dd><strong>Batasan Konten:</strong> Pengguna dilarang melampirkan file yang mengandung virus, malware, skrip berbahaya, atau konten yang tidak berkaitan dengan proses pendaftaran UPP dan Skripsi.</dd></div>
         </dl>
 

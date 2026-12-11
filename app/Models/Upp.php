@@ -79,7 +79,11 @@ class Upp extends Model
         };
     }
 
-    public function bolehUbahBerkas(): bool
+    /**
+     * Permintaan validasi berkas hanya dapat dikirim sebelum dikirim atau
+     * setelah ditolak. Link berkas sendiri boleh diperbarui kapan saja.
+     */
+    public function bolehKirimBerkas(): bool
     {
         return in_array($this->tahap(), [self::BELUM_KIRIM, self::BERKAS_DITOLAK], true);
     }

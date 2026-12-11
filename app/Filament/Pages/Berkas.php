@@ -68,7 +68,6 @@ class Berkas extends Page
     public function form(Schema $schema): Schema
     {
         $upp = $this->upp();
-        $bolehUbah = $upp?->bolehUbahBerkas() ?? false;
 
         $fields = [];
         $no = 1;
@@ -85,7 +84,6 @@ class Berkas extends Page
                 ->maxLength(100)
                 ->rule(new LinkGoogleDrive)
                 ->helperText($lama ? 'File lama sudah ada. Isi link untuk menggantinya.' : null)
-                ->disabled(! $bolehUbah)
                 ->live(onBlur: true)
                 ->hintAction(
                     // Pakai isi kolom saat ini (termasuk file yang baru dipilih dari
@@ -97,7 +95,7 @@ class Berkas extends Page
                         ->visible(fn (?string $state): bool => filled(self::urlTampil($state, $url)))
                 );
 
-            $fields[] = GooglePicker::pasang($input, 'data.'.$kolom, $bolehUbah);
+            $fields[] = GooglePicker::pasang($input, 'data.'.$kolom, true);
         }
 
         return $schema
@@ -118,7 +116,7 @@ class Berkas extends Page
     public function content(Schema $schema): Schema
     {
         $upp = $this->upp();
-        $bolehUbah = $upp?->bolehUbahBerkas() ?? false;
+        $bolehKirim = $upp?->bolehKirimBerkas() ?? false;
 
         return $schema->components([
             Callout::make('Berkas belum disetujui')
@@ -129,12 +127,12 @@ class Berkas extends Page
                 ->description(GooglePicker::aktif()
                     ? 'Klik kolom atau ikon folder, lalu pilih file PDF dari Google Drive Anda atau upload dari komputer (tab Upload). Link terisi otomatis dan akses file diubah menjadi "Siapa saja yang memiliki link". Jangan hapus atau ubah akses file sampai proses UPP selesai.'
                     : 'Upload file PDF ke Google Drive Anda, klik kanan > Bagikan > ubah Akses umum menjadi "Siapa saja yang memiliki link", lalu salin link dan tempel di kolom yang sesuai. Jangan hapus atau ubah akses file sampai proses UPP selesai.')
-                ->info()
-                ->visible($bolehUbah),
-            Callout::make('Berkas tidak dapat diubah')
-                ->description('Berkas sudah dikirim dan sedang/selesai diverifikasi.')
-                ->info()
-                ->visible(! $bolehUbah),
+                ->info(),
+            // Berkas tetap dapat diperbarui walau sedang ditinjau atau sudah disetujui.
+            Callout::make('Berkas sudah dikirim untuk verifikasi')
+                ->description('Anda tetap dapat memperbarui link berkas. Klik Simpan Berkas; perubahan tidak mengubah status verifikasi.')
+                ->warning()
+                ->visible($upp !== null && ! $bolehKirim),
             Form::make([EmbeddedSchema::make('form')])
                 ->livewireSubmitHandler('simpan')
                 ->footer([
@@ -149,9 +147,10 @@ class Berkas extends Page
                             ->icon(Heroicon::OutlinedCheckCircle)
                             ->color('danger')
                             ->requiresConfirmation()
-                            ->modalDescription('Periksa kembali semua link berkas. Setelah dikirim, berkas tidak dapat diubah sampai selesai diverifikasi.')
-                            ->action(fn () => $this->kirim()),
-                    ])->visible($bolehUbah),
+                            ->modalDescription('Periksa kembali semua link berkas sebelum dikirim untuk diverifikasi.')
+                            ->action(fn () => $this->kirim())
+                            ->visible($bolehKirim),
+                    ]),
                 ]),
         ]);
     }
@@ -165,6 +164,12 @@ class Berkas extends Page
 
     public function kirim(): void
     {
+        if (! $this->upp()?->bolehKirimBerkas()) {
+            Notification::make()->title('Permintaan validasi berkas sudah dikirim.')->warning()->send();
+
+            return;
+        }
+
         $upp = $this->simpanBerkas();
 
         if ($upp === null) {
@@ -187,14 +192,15 @@ class Berkas extends Page
         $this->redirect(Dashboard::getUrl());
     }
 
-    /** Menyimpan link yang diisi. Null jika tidak boleh diubah. */
+    /**
+     * Menyimpan link yang diisi, pada status apa pun (termasuk sedang ditinjau
+     * atau sudah disetujui). Status verifikasi tidak diubah. Null jika belum daftar.
+     */
     private function simpanBerkas(): ?Upp
     {
         $upp = $this->upp();
 
-        if (! $upp?->bolehUbahBerkas()) {
-            Notification::make()->title('Berkas tidak dapat diubah.')->danger()->send();
-
+        if ($upp === null) {
             return null;
         }
 
