@@ -144,7 +144,7 @@ class UjianSkripsi extends Page
                 ->actions($skripsi->bolehCetak() ? [$this->aksiCetak('cetak_callout')] : []),
             Callout::make('Cara melampirkan berkas')
                 ->description(GooglePicker::aktif()
-                    ? 'Klik kolom atau ikon folder, lalu pilih file PDF dari Google Drive Anda atau upload dari komputer (tab Upload). Link terisi otomatis dan akses file diubah menjadi "Siapa saja yang memiliki link". Jangan hapus atau ubah akses file sampai proses skripsi selesai.'
+                    ? 'Klik kolom atau ikon folder, lalu pilih file PDF dari Google Drive Anda atau upload dari komputer (tab Upload). Di HP, atau jika muncul pesan "Tidak dapat mengakses Akun Google Anda", gunakan tombol Upload dari HP. Link terisi otomatis dan akses file diubah menjadi "Siapa saja yang memiliki link". Jangan hapus atau ubah akses file sampai proses skripsi selesai.'
                     : 'Upload file PDF ke Google Drive Anda, klik kanan > Bagikan > ubah Akses umum menjadi "Siapa saja yang memiliki link", lalu salin link dan tempel di kolom yang sesuai. Jangan hapus atau ubah akses file sampai proses skripsi selesai.')
                 ->info()
                 ->visible(! $lengkap),

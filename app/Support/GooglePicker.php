@@ -32,12 +32,21 @@ class GooglePicker
             'appId' => (string) config('services.google.app_id'),
             'scope' => self::SCOPE,
             'email' => auth()->user()?->email,
+            'maksUploadMb' => self::MAKS_UPLOAD_MB,
         ];
     }
 
+    /** Batas ukuran file untuk tombol "Upload dari HP" (MB). */
+    public const MAKS_UPLOAD_MB = 10;
+
     /**
-     * Pasang tombol "Pilih dari Drive" pada kolom link. Klik kolom juga
-     * membuka Picker. $statePath contoh: 'data.filetranskrip'.
+     * Pasang tombol "Pilih dari Drive" pada kolom link (klik kolom juga
+     * membuka Picker) dan tombol "Upload dari HP". $statePath contoh: 'data.filetranskrip'.
+     *
+     * "Upload dari HP" memakai pemilih file bawaan perangkat lalu mengupload
+     * langsung ke Google Drive mahasiswa lewat Drive API. Tidak memakai iframe
+     * Picker, jadi tetap berjalan saat browser HP memblokir cookie pihak ketiga
+     * ("Tidak dapat mengakses Akun Google Anda").
      */
     public static function pasang(TextInput $input, string $statePath, bool $bolehUbah): TextInput
     {
@@ -48,6 +57,7 @@ class GooglePicker
         // statePath hanya huruf/angka/titik/garis bawah, aman di atribut HTML.
         $path = preg_replace('/[^A-Za-z0-9_.]/', '', $statePath);
         $buka = "window.uppDrive.pilih(\$wire, '{$path}')";
+        $upload = "window.uppDrive.upload(\$wire, '{$path}')";
 
         return $input
             ->readOnly()
@@ -62,6 +72,12 @@ class GooglePicker
                     ->tooltip('Pilih / upload dari Google Drive')
                     ->icon(Heroicon::OutlinedFolderOpen)
                     ->alpineClickHandler($buka)
+            )
+            ->hintAction(
+                Action::make('upload_'.str_replace('.', '_', $statePath))
+                    ->label('Upload dari HP')
+                    ->icon(Heroicon::OutlinedArrowUpTray)
+                    ->alpineClickHandler($upload)
             );
     }
 }

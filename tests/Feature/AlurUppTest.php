@@ -458,7 +458,10 @@ class AlurUppTest extends TestCase
         $this->get('/berkas')->assertOk()
             ->assertSee('window.uppDrive', false)
             ->assertSee('drive.file', false)
-            ->assertSee("x-on:click=\"window.uppDrive.pilih(\$wire, 'data.filetranskrip')\"", false);
+            ->assertSee("x-on:click=\"window.uppDrive.pilih(\$wire, 'data.filetranskrip')\"", false)
+            ->assertSee('Upload dari HP')
+            ->assertSee("window.uppDrive.upload(\$wire, 'data.filetranskrip')", false)
+            ->assertSee('upload/drive/v3/files', false);
 
         // kolom read-only tetap tersimpan (link diisi dari Picker)
         $semua = array_fill_keys(array_keys(config('upp.berkas')), $this->link());
