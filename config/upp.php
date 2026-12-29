@@ -46,6 +46,7 @@ return [
     /*
     | Persyaratan pendaftaran ujian skripsi: kolom tbskripsi => [label, wajib].
     | Urutan sama dengan aplikasi lama (tampil.php).
+    | Opsional: angkatan dan jurusan (kode) = berkas hanya untuk mahasiswa tersebut.
     */
     'skripsi_berkas' => [
         'fileSkripsi' => ['label' => 'File Skripsi', 'wajib' => true],
@@ -56,6 +57,12 @@ return [
         'fileSkk' => ['label' => 'File SKK (tidak wajib untuk Non Reguler)', 'wajib' => false],
         'fileBebasPerpus' => ['label' => 'File Bukti Pembayaran BNI', 'wajib' => true],
         'fileTurnitin' => ['label' => 'File Turnitin', 'wajib' => true],
+        'fileKewirausahaan' => [
+            'label' => 'Sertifikat Kewirausahaan (khusus angkatan 2023 Prodi Manajemen)',
+            'wajib' => true,
+            'angkatan' => '2023',
+            'jurusan' => '32',
+        ],
     ],
 
     /*
@@ -65,7 +72,7 @@ return [
     'skripsi_file_url' => env('UPP_SKRIPSI_FILE_URL'),
 
     /*
-    | Kode jurusan = NPM karakter ke-3 dan ke-4 (substr(npm, 2, 2)).
+    | Kode jurusan = 2 digit mulai digit ke-8 dari belakang NPM (App\Support\Jurusan).
     | pejabat = tbpejabat.id Ka. Prodi untuk tanda tangan formulir.
     */
     'jurusan' => [

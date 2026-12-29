@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\DriveLink;
+use App\Support\Jurusan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class Skripsi extends Model
         'idPendamping2', 'namaPendamping2', 'nipPendamping2',
         'idPendamping3', 'namaPendamping3',
         'fileSkripsi', 'fileSpp', 'fileKrs', 'fileTranskrip', 'fileKartuBimbingan',
-        'fileSkk', 'fileBebasPerpus', 'fileTurnitin',
+        'fileSkk', 'fileBebasPerpus', 'fileTurnitin', 'fileKewirausahaan',
     ];
 
     /**
@@ -69,10 +70,25 @@ class Skripsi extends Model
         return self::dariDb($this->judul);
     }
 
+    /**
+     * Berkas persyaratan yang berlaku untuk NPM ini. Berkas dengan batasan
+     * angkatan/jurusan di config hanya muncul untuk mahasiswa yang sesuai.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function persyaratan(?string $npm): array
+    {
+        return array_filter(
+            config('upp.skripsi_berkas'),
+            fn (array $info): bool => (! isset($info['angkatan']) || $info['angkatan'] === Jurusan::angkatan($npm))
+                && (! isset($info['jurusan']) || $info['jurusan'] === Jurusan::kode($npm)),
+        );
+    }
+
     /** Berkas wajib sudah terisi semua. */
     public function berkasLengkap(): bool
     {
-        foreach (config('upp.skripsi_berkas') as $kolom => $info) {
+        foreach (self::persyaratan($this->NPM) as $kolom => $info) {
             if (($info['wajib'] ?? true) && blank($this->{$kolom})) {
                 return false;
             }

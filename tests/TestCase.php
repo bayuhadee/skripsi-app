@@ -101,7 +101,7 @@ abstract class TestCase extends BaseTestCase
             $t->string('tempat', 100)->nullable();
             $t->string('nipPendamping1', 100)->nullable();
             $t->string('nipPendamping2', 100)->nullable();
-            foreach (['fileSpp', 'fileKrs', 'fileTranskrip', 'fileKartuBimbingan', 'fileSkk', 'fileBebasPerpus', 'fileSkripsi'] as $c) {
+            foreach (['fileSpp', 'fileKrs', 'fileTranskrip', 'fileKartuBimbingan', 'fileSkk', 'fileBebasPerpus', 'fileSkripsi', 'fileKewirausahaan'] as $c) {
                 $t->string($c, 100)->nullable();
             }
             $t->text('fileTurnitin');

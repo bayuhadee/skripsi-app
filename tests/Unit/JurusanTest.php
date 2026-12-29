@@ -17,6 +17,15 @@ class JurusanTest extends TestCase
         $this->assertSame('', Jurusan::kode(null));
     }
 
+    public function test_angkatan_diambil_dari_npm(): void
+    {
+        $this->assertSame('2023', Jurusan::angkatan('2332121530'));
+        $this->assertSame('2023', Jurusan::angkatan('202332121530'));
+        $this->assertSame('2022', Jurusan::angkatan('202231121530'));
+        $this->assertSame('', Jurusan::angkatan('32121530'));
+        $this->assertSame('', Jurusan::angkatan(null));
+    }
+
     public function test_jurusan_akuntansi_perpajakan(): void
     {
         $this->assertSame('Akuntansi Perpajakan', Jurusan::nama('202234121530'));

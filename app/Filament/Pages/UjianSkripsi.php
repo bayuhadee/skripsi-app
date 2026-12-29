@@ -73,7 +73,7 @@ class UjianSkripsi extends Page
     private function isiForm(Skripsi $skripsi): void
     {
         $nilai = [];
-        foreach (array_keys(config('upp.skripsi_berkas')) as $kolom) {
+        foreach (array_keys(Skripsi::persyaratan($skripsi->NPM)) as $kolom) {
             $nilai[$kolom] = DriveLink::isLink($skripsi->{$kolom}) ? $skripsi->{$kolom} : null;
         }
 
@@ -92,7 +92,7 @@ class UjianSkripsi extends Page
         $fields = [];
         $no = 1;
 
-        foreach (config('upp.skripsi_berkas') as $kolom => $info) {
+        foreach (Skripsi::persyaratan($skripsi?->NPM) as $kolom => $info) {
             $url = $skripsi?->urlBerkas($kolom);
             $lama = filled($skripsi?->{$kolom}) && ! DriveLink::isLink($skripsi->{$kolom});
 
@@ -225,7 +225,7 @@ class UjianSkripsi extends Page
 
         $data = $this->form->getState();
 
-        foreach (array_keys(config('upp.skripsi_berkas')) as $kolom) {
+        foreach (array_keys(Skripsi::persyaratan($skripsi->NPM)) as $kolom) {
             $link = DriveLink::normalisasi($data[$kolom] ?? null);
 
             // Kolom kosong + data lama berupa nama file: biarkan file lama.

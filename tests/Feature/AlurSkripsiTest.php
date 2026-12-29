@@ -146,13 +146,44 @@ class AlurSkripsiTest extends TestCase
         $this->assertSame('Skripsi', $kegiatan());
     }
 
+    public function test_sertifikat_kewirausahaan_hanya_manajemen_2023(): void
+    {
+        $this->assertArrayHasKey('fileKewirausahaan', Skripsi::persyaratan('2332121530'));
+        $this->assertArrayHasKey('fileKewirausahaan', Skripsi::persyaratan('202332121530'));
+        $this->assertArrayNotHasKey('fileKewirausahaan', Skripsi::persyaratan('2232121530'), 'Angkatan 2022.');
+        $this->assertArrayNotHasKey('fileKewirausahaan', Skripsi::persyaratan('2333121530'), 'Prodi Akuntansi.');
+
+        // Mahasiswa lain: kolom tidak tampil.
+        $this->proposal();
+        $this->skripsi();
+        $this->actingAs($this->user());
+        Livewire::test(UjianSkripsi::class)->assertDontSee('Sertifikat Kewirausahaan');
+
+        // Manajemen 2023: tampil, wajib, dan tersimpan.
+        $npm = '2332121530';
+        DB::table('tbproposal')->insert(['idMhs' => '778', 'NPM' => $npm, 'namaMhs' => 'Mhs 2023', 'judul' => 'Judul']);
+        $lain = collect(Skripsi::persyaratan($npm))->except('fileKewirausahaan')->map(fn () => $this->link())->all();
+        $this->skripsi(['idMhs' => '778', 'NPM' => $npm] + $lain);
+        $this->assertFalse(Skripsi::milik($npm)->berkasLengkap());
+
+        $this->actingAs($this->user($npm));
+        Livewire::test(UjianSkripsi::class)
+            ->assertSee('Sertifikat Kewirausahaan')
+            ->fillForm(['fileKewirausahaan' => $this->link()])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($this->link(), Skripsi::milik($npm)->fileKewirausahaan);
+        $this->assertTrue(Skripsi::milik($npm)->berkasLengkap());
+    }
+
     public function test_lampirkan_berkas_skripsi(): void
     {
         $this->proposal();
         $this->skripsi(['fileSpp' => 'spp-lama.pdf']);
         $this->actingAs($this->user());
 
-        $wajib = collect(config('upp.skripsi_berkas'))->filter(fn ($i) => $i['wajib'])->keys();
+        $wajib = collect(Skripsi::persyaratan(self::NPM))->filter(fn ($i) => $i['wajib'])->keys();
         $isi = $wajib->mapWithKeys(fn ($k) => [$k => $this->link()])->except('fileSpp')->all();
 
         Livewire::test(UjianSkripsi::class)
@@ -180,7 +211,7 @@ class AlurSkripsiTest extends TestCase
             ->assertSee('window.uppDrive', false)
             ->assertSee('drive.file', false);
 
-        foreach (array_keys(config('upp.skripsi_berkas')) as $kolom) {
+        foreach (array_keys(Skripsi::persyaratan(self::NPM)) as $kolom) {
             $res->assertSee("x-on:click=\"window.uppDrive.pilih(\$wire, 'data.{$kolom}')\"", false);
         }
 
@@ -201,7 +232,7 @@ class AlurSkripsiTest extends TestCase
         $this->get(route('cetak.formulir.skripsi'))->assertForbidden();
         Livewire::test(UjianSkripsi::class)->assertActionHidden('cetak');
 
-        foreach (collect(config('upp.skripsi_berkas'))->filter(fn ($i) => $i['wajib'])->keys() as $k) {
+        foreach (collect(Skripsi::persyaratan(self::NPM))->filter(fn ($i) => $i['wajib'])->keys() as $k) {
             $s->{$k} = $this->link();
         }
         $s->save();
